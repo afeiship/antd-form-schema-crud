@@ -1,0 +1,62 @@
+# 默认值
+
+三层配置，作用域互不重叠：共享 UI（`configureSchemaCrud`）、表单（`configureSchemaCrudForm`）、列表（`configureSchemaCrudList`）。都在项目入口调用一次。
+
+## 共享 UI
+
+表单卡片和列表卡片共用同一个 `cardSize`，默认 `middle`：
+
+```ts
+import { configureSchemaCrud } from '@jswork/antd-form-schema-crud';
+
+configureSchemaCrud({ cardSize: 'small' });
+```
+
+`getSchemaCrudDefaults()` 返回当前共享默认值，`resetSchemaCrudDefaults()` 恢复默认。改成 `small` 后，标题栏、内边距和底部工具栏会一起收紧。
+
+## 表单
+
+```ts
+import {
+  configureSchemaCrudForm,
+  getSchemaCrudFormDefaults,
+  resetSchemaCrudFormDefaults,
+} from '@jswork/antd-form-schema-crud';
+
+configureSchemaCrudForm({
+  title: '文章',
+  confirmDelete: false,
+  actions: { save: { text: '提交' }, delete: { text: '移除' } },
+  formProps: { layout: 'horizontal' },
+});
+```
+
+- `actions` 和 `formProps` 会与实例 props 浅合并，实例优先
+- `getSchemaCrudFormDefaults()` 返回当前默认值的副本
+- `resetSchemaCrudFormDefaults()` 清空默认值，主要用于测试
+- 数据与生命周期 props（`schema` / `api` / `id` / 回调）不提供全局默认，留在实例上保持显式
+
+## 列表
+
+列表默认值：`pageSize=10`、`rowKey='id'`、`confirmDelete=true`、表格 `size='small'`。
+
+```ts
+import {
+  configureSchemaCrudList,
+  getSchemaCrudListDefaults,
+  resetSchemaCrudListDefaults,
+} from '@jswork/antd-form-schema-crud';
+
+configureSchemaCrudList({
+  keys: {
+    page: 'pageNo',
+    size: 'pageSize',
+    rows: 'list',
+    total: 'count',
+  },
+});
+// GET: posts_index({ pageNo, pageSize, ...params })
+// Response: { list, count }
+```
+
+只传需要改的 key；未传的继续使用默认值。`getSchemaCrudListDefaults()` 返回合并后的四个 key，`resetSchemaCrudListDefaults()` 恢复默认。

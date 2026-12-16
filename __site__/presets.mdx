@@ -1,0 +1,27 @@
+# Column presets
+
+```ts
+import type { ListPresets } from '@jswork/antd-form-schema-crud';
+
+export const postListPresets: ListPresets = {
+  fields: {
+    title: { title: '标题', width: 240 },
+    status: { title: '状态', width: 100, align: 'center' },
+  },
+};
+```
+
+也接受扁平写法：
+
+```ts
+export const postListPresets = { title: '标题', status: '状态' };
+```
+
+## 规则
+
+- 列优先级：显式 `columns` > `presets` > `schema.fields.label` > 字段 `key`
+- `presets` 不创建列；schema 没有的字段不会多出一列
+- `hidden: true` 只隐藏列表里的推导列，表单字段不受影响
+- 操作列不受 `presets` 影响；复杂单元格继续用显式 `columns`
+
+`presets` 的价值在于：一个业务的列宽度、对齐、标题集中写在一个对象里，页面里只传引用，列表改动不用碰 schema。

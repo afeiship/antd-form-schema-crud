@@ -1,0 +1,95 @@
+# API
+
+## 组件
+
+```ts
+const SchemaCrudForm: <TRecord = CrudRecord>(props: SchemaCrudFormProps<TRecord>) => JSX.Element;
+const AntdFormSchemaCrudForm: typeof SchemaCrudForm; // 旧包名的兼容别名
+const SchemaCrudList: <TRecord, TQuery>(props: SchemaCrudListProps<TRecord, TQuery>) => JSX.Element;
+```
+
+`SchemaCrudForm` 也是默认导出，`import SchemaCrudForm from '@jswork/antd-form-schema-crud'` 与具名导入等价。
+
+## SchemaCrudFormProps
+
+| prop | 说明 |
+| --- | --- |
+| `resource` | 资源前缀，用于解析 `nx.$api` 上的 `${resource}_show` 等接口 |
+| `schema` | 创建 / 编辑 / 详情共用的一份 schema，不会被修改 |
+| `id` | 记录 id；为空即创建，有值默认进详情 |
+| `mode` | 受控模式：`form` / `view` / `edit` / `create` |
+| `api` | 显式接口方法，逐个覆盖 `resource` 查找 |
+| `title` | 标题主体，渲染为 `新建 X` / `X详情` / `编辑 X`；`false` 隐藏 |
+| `extra` | Card extra 里的自定义内容，位于内置返回按钮之前 |
+| `actions` | 各按钮文案与 `props`；`false` 隐藏对应按钮 |
+| `confirmDelete` | 删除确认，默认 `true` |
+| `actionScope` | `useCrudFormActions` 的 scope，缺省回退 `resource` |
+| `formProps` | 透传给 `Form`；默认横向布局、100px 标签列 |
+| `viewFields` | 详情态展示的字段 key 及顺序；不传即全部 |
+| `onSuccess` | 成功后回调，按 `event.action` 区分 `create / update / delete` |
+| `onBack` | 创建取消与详情返回 |
+| `onModeChange` | `mode` 受控时替代内部切换 |
+| `onError` | `(error, action)` |
+| `className` | 根节点 class |
+
+## SchemaCrudListProps
+
+| prop | 说明 |
+| --- | --- |
+| `resource` / `api` | 同表单，`index` 走 `${resource}_index` |
+| `schema` | 列与查询的基础 schema |
+| `presets` | 列标题 / 宽度 / 对齐，见 [Column presets](/presets) |
+| `columns` | 显式列，优先于推导列 |
+| `fields` | 收窄推导列并指定顺序 |
+| `rowKey` | 默认 `'id'` |
+| `params` | 业务固定筛选，和 `page` / `size` 一起发出 |
+| `query` | 查询区配置，见 [查询区](/query) |
+| `page` / `pageSize` | 受控分页；传任一即关闭 URL 同步 |
+| `keepDefaultParams` | 默认 `true`；`false` 时默认值不进 URL |
+| `actions` / `rowActions` / `actionColumn` | 工具栏与操作列，见 [行内动作](/row-actions) |
+| `confirmDelete` | 默认 `true` |
+| `actionScope` | `useCrudListActions` 的 scope |
+| `tableProps` | 透传给 `Table`，不含 `columns` / `dataSource` / `pagination` / `rowKey` / `loading` |
+| `onCreate` / `onEdit` | 覆盖 Router 默认跳转 |
+| `onPageChange` / `onSuccess` / `onError` | 分页与结果回调 |
+
+## 接口形状
+
+```ts
+interface CrudApi<TRecord = CrudRecord> {
+  index?: (params: CrudListParams) => Promise<CrudListResult<TRecord>>;
+  show?: (params: { id: CrudId }) => Promise<TRecord>;
+  create?: (values: CrudValues) => Promise<unknown>;
+  update?: (values: CrudValues & { id: CrudId }) => Promise<unknown>;
+  destroy?: (params: { id: CrudId }) => Promise<unknown>;
+}
+```
+
+`CrudListParams` 默认 `{ page, size }`，`CrudListResult` 默认 `{ rows, total }`；字段名可用 `configureSchemaCrudList({ keys })` 改。
+
+## Hooks
+
+```ts
+const list = useCrudListActions(scope?: string);
+const form = useCrudFormActions(scope?: string);
+```
+
+两者都在目标未挂载时返回 `ready: false` 与完整 no-op API。列表侧提供 `reload` / `create` / `edit` / `remove`，表单侧提供 `submit` / `remove`。
+
+## 工具函数
+
+| 导出 | 作用 |
+| --- | --- |
+| `resolveApi(resource, api)` | 合并 `api` 与 `nx.$api` 查找 |
+| `checkRequirement(...)` / `checkListRequirement(...)` | 校验必需接口是否齐备 |
+| `errorMessage(error)` | 从错误对象里取可展示文案 |
+| `getNxApi(name)` | 读取 `nx.$api[name]`，不存在返回 `undefined` |
+| `defineQueryPlugin(def)` | 自定义查询插件 |
+
+## 全局配置
+
+`configureSchemaCrud` / `configureSchemaCrudForm` / `configureSchemaCrudList` 及各自的 `get*` / `reset*`，见 [默认值](/defaults)。
+
+## 类型
+
+`CrudMode`、`CrudFormMode`、`CrudAction`、`CrudRecord`、`CrudValues`、`CrudListParams`、`CrudListResult`、`CrudApi`、`CrudActions`、`ListPresets`、`CrudSuccessEvent`、`CrudRowAction`、`CrudRowActionsConfig`、`CrudListQueryConfig`、`SchemaCrudFormProps`、`SchemaCrudListProps` 等均由包入口直接导出。

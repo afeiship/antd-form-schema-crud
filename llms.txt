@@ -1,0 +1,100 @@
+# @jswork/antd-form-schema-crud
+
+Ant Design resource CRUD driven by `FormSchema` from `@jswork/antd-form-schema`.
+
+- `SchemaCrudForm`: one record — create / view / edit / delete
+- `SchemaCrudList`: one resource list — `xx_index`, server-side pagination, columns, row actions
+
+Docs: https://afeiship.github.io/antd-form-schema-crud/
+
+## Install
+
+pnpm add @jswork/antd-form-schema-crud @jswork/antd-form-schema antd
+
+Peers: antd >= 6, @jswork/antd-form-schema >= 1.0.4, @ant-design/icons >= 5,
+classnames *, react / react-dom >= 18, react-router-dom >= 6.
+
+Styles once:
+
+import '@jswork/antd-form-schema-crud/style.css';
+
+## API contract
+
+index({ page, size, ...params }) => { rows, total }
+show({ id }) => record
+create(values) => unknown
+update({ ...values, id }) => unknown
+destroy({ id }) => unknown
+
+`resource="posts"` resolves `nx.$api.posts_show` / `posts_index` / …; pass `api` to override per method.
+Request / response key names are globally configurable: `configureSchemaCrudList({ keys })`.
+
+## Form
+
+<SchemaCrudForm
+  resource="posts"
+  schema={postSchema}
+  id={activeId}
+  title="文章"
+  onSuccess={(event) => { if (event.action === 'create') setActiveId(event.result.id); }}
+  onBack={() => setActiveId(undefined)}
+/>
+
+- no `id` = create, `id` = view; internal edit switch unless `mode` is controlled
+- `mode="form"` = create / edit only, stays on edit after save
+- `viewFields` narrows view-mode fields; create / edit keep the full schema
+- Cmd+S / Ctrl+S saves; same conditions as the save button (ready, idle, dirty, valid)
+
+## List
+
+<SchemaCrudList
+  resource="posts"
+  schema={postSchema}
+  title="文章"
+  presets={postListPresets}
+  fields={['title', 'status']}
+  onCreate={() => navigate('/posts/new')}
+  onEdit={(record) => navigate(`/posts/${record.id}/edit`)}
+/>
+
+- column priority: explicit `columns` > `presets` > `schema.fields.label` > key
+- inside a Router it reads / writes `?page=&size=` by default; controlled `page` / `pageSize` disables URL syncing
+- delete is confirmed by `Popconfirm` and steps back one page when the last row goes
+- `rowActions={{ mode, items }}` — `prepend` (default) / `append` / `replace`; `null` hides the column
+
+## Query
+
+query={{ defaultValues, slots: { before, headerStart, headerEnd, body } }}
+
+- every slot receives `{ values, setValues, reset, loading }`
+- request body is `{ ...values, ...params, page, size }`
+- value change resets to page 1 unless `setValues(v, { resetPage: false })`
+- URL syncs by default (`urlKeys` renames, `url: false` disables)
+- built-ins: `queryPlugins.keywords()`, `queryPlugins.status({ options })`, custom via `defineQueryPlugin`
+
+## External actions
+
+const list = useCrudListActions('posts');  // reload / create / edit / remove / ready
+const form = useCrudFormActions('posts');  // submit / remove / ready
+
+Scope falls back to `resource`; list and form surfaces are isolated.
+
+## Global defaults
+
+- `configureSchemaCrud({ cardSize })` — shared card density
+- `configureSchemaCrudForm({ title, confirmDelete, actions, formProps })`
+- `configureSchemaCrudList({ keys: { page, size, rows, total }, pageSize, rowKey, confirmDelete })`
+
+Each has `get*` / `reset*` counterparts.
+
+## Exports
+
+Runtime: SchemaCrudForm (also default), AntdFormSchemaCrudForm, SchemaCrudList,
+useCrudFormActions, useCrudListActions, queryPlugins, defineQueryPlugin,
+resolveApi, checkRequirement, checkListRequirement, errorMessage, getNxApi,
+configureSchemaCrud / configureSchemaCrudForm / configureSchemaCrudList and their get* / reset*.
+
+Types: CrudMode, CrudFormMode, CrudAction, CrudRecord, CrudValues, CrudId, CrudApi, CrudListParams,
+CrudListResult, CrudActions, CrudListActionsApi, CrudFormActionsApi, ListPresets, CrudSuccessEvent,
+CrudRowAction, CrudRowActionsConfig, CrudListQueryConfig, SchemaCrudFormProps, SchemaCrudListProps,
+SchemaCrudDefaults, SchemaCrudFormDefaults, SchemaCrudListDefaults.

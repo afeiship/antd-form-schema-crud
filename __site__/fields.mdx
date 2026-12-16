@@ -1,0 +1,63 @@
+# 业务字段配置
+
+列表字段和详情字段通常不同。每个业务用一个普通配置对象集中声明，不复制 schema：
+
+```ts
+export const postPageConfig = {
+  resource: 'posts',
+  title: '文章',
+  schema: postSchema,
+  list: {
+    fields: ['title', 'subtitle', 'status'],
+    presets: postListPresets,
+  },
+  detail: {
+    fields: ['title', 'subtitle', 'status', 'is_sticky'],
+  },
+};
+```
+
+配置对象只是数据，页面里各取所需：
+
+```tsx
+<SchemaCrudForm
+  resource={postPageConfig.resource}
+  schema={postPageConfig.schema}
+  id={id}
+  mode="view"
+  title={postPageConfig.title}
+  viewFields={postPageConfig.detail.fields}
+/>;
+
+<SchemaCrudList
+  resource={postPageConfig.resource}
+  schema={postPageConfig.schema}
+  title={postPageConfig.title}
+  fields={postPageConfig.list.fields}
+  presets={postPageConfig.list.presets}
+/>;
+```
+
+## 规则
+
+- `fields` 按数组顺序生成列表列，未知 key 和 schema `hidden` 字段会被忽略
+- `viewFields` 只在 `mode="view"` 生效；新建、编辑继续使用完整 schema
+- 详情字段、列表字段都来自同一份 schema；需要额外计算列时继续用显式 `columns`
+- 配置对象不引入新的抽象——它就是 `SchemaCrudList` / `SchemaCrudForm` 的 props 集合，可以直接展开传
+
+## 单页表单形态
+
+只需要新建 / 编辑的业务，优先用一个 `form` 模式，不拆两个页面：
+
+```tsx
+<SchemaCrudForm
+  resource="posts"
+  schema={postSchema}
+  id={id}
+  mode="form"
+  title="文章"
+  onBack={() => navigate('/posts')}
+/>;
+```
+
+无 `id` 为创建，有 `id` 直接进入编辑，不经过详情态。

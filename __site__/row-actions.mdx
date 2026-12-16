@@ -1,0 +1,65 @@
+# 行内动作（rowActions）
+
+操作列默认只有「编辑 / 删除」。需要预览、复制、上下架这类动作时，用 `rowActions` 声明，不要另拼一列：
+
+```tsx
+<SchemaCrudList
+  resource="albums"
+  schema={albumSchema}
+  rowActions={{
+    items: [
+      {
+        key: 'preview',
+        text: '预览',
+        target: '_blank',
+        href: (record) => (record.slug ? `${FRONTEND_URL}/albums/${record.slug}` : null),
+      },
+    ],
+  }}
+/>
+```
+
+## 形状
+
+```ts
+type CrudRowActionsConfig<T> = {
+  mode?: 'prepend' | 'append' | 'replace'; // 缺省 prepend
+  items: CrudRowActionItem<T>[];
+};
+```
+
+- 只接受对象写法 `{ mode, items }`；`rowActions={null}` 表示整列不显示
+- `prepend`：业务动作在编辑之前（缺省）；`append`：在编辑 / 删除之后；`replace`：只渲染 `items`
+
+## 单项字段
+
+| 字段 | 说明 |
+| --- | --- |
+| `key` | 必填，React key 与调试标识 |
+| `text` | 按钮文案 |
+| `href` | 求值函数或字符串；求值为 `null` / `''` 时该项不显示 |
+| `target` | `'_blank'` 时自动加 `rel="noreferrer"` |
+| `render` | 自定义渲染，替代默认按钮 |
+| `onClick(record, { index, reload })` | 点击处理，可返回 Promise |
+| `tooltip` | 悬浮提示 |
+| `danger` | 危险按钮样式 |
+| `disabled` | 置灰但保留显示与 `tooltip` |
+| `hidden` | 完全隐藏，优先于 `disabled` |
+| `confirm` | `true` 用默认文案，或 `{ title, okText, cancelText }` |
+| `props` | 透传给 antd 按钮 |
+
+## 行为细节
+
+- `onClick` / `render` 共用 loading；同步抛错或 Promise reject 只在控制台报错，不会卡住 loading
+- `replace` 里的 `{ builtin: 'edit' | 'delete' }` 复用原有 handler、删除确认与 loading；写在 `append` / `prepend` 里会被忽略并在开发环境告警
+- `actionColumn` 可覆盖标题与宽度：`actionColumn={{ title: '操作', width: 160 }}`；缺省宽度为 `max(76, 可渲染项数 * 48 + 16)`
+
+## 常见诉求
+
+| 想做的事 | 写法 |
+| --- | --- |
+| 加一个业务动作 | `prepend` / `append` + `items` |
+| 只要预览，不要编辑删除 | `replace` + 只写 `preview` |
+| 业务动作放在编辑之后 | `mode: 'append'` |
+| 整列不要 | `rowActions={null}` |
+| 保留删除但去掉编辑 | `replace` + `{ builtin: 'delete' }` |

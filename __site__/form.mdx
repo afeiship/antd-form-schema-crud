@@ -1,0 +1,53 @@
+# SchemaCrudForm
+
+## 基本用法
+
+```tsx
+<SchemaCrudForm
+  resource="posts"
+  schema={postSchema}
+  id={activeId}
+  title="文章"
+  onSuccess={(event) => {
+    if (event.action === 'create') setActiveId(event.result.id);
+  }}
+  onBack={() => setActiveId(undefined)}
+/>
+```
+
+## mode
+
+| mode | 行为 |
+| --- | --- |
+| 不传 | `id` 为空进入创建，有值进入详情；详情里的「编辑」由组件内部切换 |
+| `form` | 无 `id` 为创建，有 `id` 直接进入编辑，不经过详情态；保存后停留在编辑并重新加载记录，取消或删除调用 `onBack` |
+| `view` | 只读详情，可用 `viewFields` 筛选字段 |
+
+需要受控模式时传 `mode`，并通过 `onModeChange` 同步。
+
+## 布局
+
+- 表单默认横向布局，标签宽 `100px`，控件列 `flex-grow: 1`、`flex-shrink: 1`、`flex-basis: 0`，并允许收缩到 0
+- 要改宽度传 `formProps.labelCol`
+
+## 详情字段
+
+详情可用 `viewFields` 筛选字段，组件内按声明顺序展示；新建和编辑不受影响。
+
+## 快捷键
+
+新建、编辑支持 `Cmd+S`（macOS）/ `Ctrl+S`（Windows / Linux）保存，并拦截浏览器自带的保存网页；详情态不绑定快捷键，底部左侧显示灰色快捷键提示。
+
+快捷键与保存按钮共用同一套可保存条件：表单 ready、无请求进行中、编辑态有变更；校验不通过时不会发请求。
+
+## 底部工具栏
+
+标题左侧有图标返回；底部是独立工具栏——删除、取消 / 返回与主操作统一靠右，删除排在最前。
+
+- 创建默认值写在 `schema.initialValues`，提交前转换写在 `schema.normalizeValues`
+- 成功回调统一为 `onSuccess(event)`，按 `event.action` 区分 `create / update / delete`
+- 请求失败默认提示「操作失败，请重试。」，`onError` 可覆盖
+
+## 与外部交互
+
+同页面其它组件要触发保存 / 删除，不需要 ref，用 [外部动作 hook](/actions-hook)。
