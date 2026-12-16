@@ -100,3 +100,13 @@
 - **CJS 侧保持标准形态**：原 tsup 用 footer 把 `module.exports` 换成 default，命名导出在 CJS 下其实是丢的；rslib 默认输出 `{ default, ...named }`（22 个命名 + default，两种格式一致），README 已写明。
 - **测试类型收紧**：`tsc --noEmit` 覆盖 `__tests__` 后暴露 56 个既有类型问题（`CrudId` 逆变、`query` 泛型索引、若干未使用变量），逐个用精确类型或 `as any` 修正，未改变任何被测行为。
 - **文档站 12 页**：`index / list / query / query-plugins / fields / form / actions-hook / router / presets / row-actions / defaults / api`，`doc_build` 866 kB，SW 指纹 `09879717`。
+
+## 10. 在线示例（`__site__/_demos/`）
+
+- `stage.tsx`：示例容器。Rspress 走 SSG，antd 组件在 Node 里没有 `matchMedia` / `ResizeObserver`，所以等 `useEffect` 挂载后才渲染真组件，服务端只输出等高占位；同时提供 `ConfigProvider(zhCN)` + `App` 与 `src/styles/index.css`。
+- `mock.tsx`：内存 `CrudApi`（约 400ms 延迟）+ 一份 `FormSchema` + `ListPresets`；`resetMockDb()` 供“重置演示数据”按钮使用。详情态的 `is_sticky` 用 `viewWidget` 渲染成 Tag，演示 schema 的 view 侧扩展点。
+- `crud-demo.tsx`：列表 ↔ 表单联动（新建 / 编辑 / 删除 / 复制 / 查询插件 / 外部 hook 刷新），放在首页 `在线示例`。
+- `form-mode-demo.tsx`：`mode="form"` 单页形态，放在 `/form`。
+- `query-slots-demo.tsx`：`headerStart` / `headerEnd` / `body` 三个 slot，放在 `/query`。
+- `rspress.config.ts` 需要补 `__VERSION__` define：demo 直接引 `src`，组件里的版本宏否则在 SSG 阶段报 `__VERSION__ is not defined`。
+- 文档 web 包体积从 866 kB 涨到 1.9 MB（引入了 antd），gzip 575 kB，可接受。

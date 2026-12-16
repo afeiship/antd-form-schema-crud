@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { defineConfig } from '@rspress/core';
 
+const pkg = JSON.parse(readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
 const PKG_NAME = '@jswork/antd-form-schema-crud';
 const BASE = process.env.DOC_BASE || '/';
 // 配置文件在仓库根，文档源（mdx / 静态资源 / PWA 组件）仍在 __site__/
@@ -27,6 +29,8 @@ export default defineConfig({
     source: {
       define: {
         __DOC_BASE__: JSON.stringify(BASE),
+        // demo 直接引 src，组件里的 __VERSION__ 需要在这里补上（与 rslib 构建同值）
+        __VERSION__: JSON.stringify(pkg.version),
       },
     },
     resolve: {

@@ -10,6 +10,8 @@
 
 📖 完整文档：https://afeiship.github.io/antd-form-schema-crud/
 
+文档站带三个可点的在线示例（真实组件 + 内存 mock，无后端）：首页的列表 + 表单全流程、`/form` 的 `mode="form"` 单页、`/query` 的 `query.slots` 三插槽。
+
 ## installation
 
 ```shell

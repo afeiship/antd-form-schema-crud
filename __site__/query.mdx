@@ -1,3 +1,5 @@
+import { QuerySlotsDemo } from './_demos/query-slots-demo';
+
 # 查询区
 
 查询区只有 `query.slots` 一种接入方式。查询值、页码回退和 URL 同步由列表处理：
@@ -56,6 +58,12 @@
 - Router 中默认同步查询值到 URL，`urlKeys` 支持数组或 `{ keywords: 'q' }` 映射；`url: false` 可关闭
 - 查询值里的分页 key 会被忽略，`page` / `size` 始终优先
 - 首屏从 URL 恢复查询值，早于第一次列表请求，因此不会出现「先请求一次全量再带条件重来」
+
+## 在线示例
+
+三个 slot 同时生效：`headerStart` 只读展示、`headerEnd` 改查询值、`body` 写一个不参与筛选的值。
+
+<QuerySlotsDemo />
 
 ## 与插件的关系
 

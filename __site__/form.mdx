@@ -1,3 +1,5 @@
+import { FormModeDemo } from './_demos/form-mode-demo';
+
 # SchemaCrudForm
 
 ## 基本用法
@@ -47,6 +49,12 @@
 - 创建默认值写在 `schema.initialValues`，提交前转换写在 `schema.normalizeValues`
 - 成功回调统一为 `onSuccess(event)`，按 `event.action` 区分 `create / update / delete`
 - 请求失败默认提示「操作失败，请重试。」，`onError` 可覆盖
+
+## 在线示例
+
+`mode="form"` 的单页形态：无 id 是新建，有 id 直接进入编辑。
+
+<FormModeDemo />
 
 ## 与外部交互
 

@@ -1,3 +1,5 @@
+import { CrudDemo } from './_demos/crud-demo';
+
 # antd-form-schema-crud
 
 > 两个组件，把一份 `FormSchema` 变成可用的资源 CRUD：`SchemaCrudForm` 管一条记录，`SchemaCrudList` 管一页列表。
@@ -59,6 +61,14 @@ posts_index({ page, size, ...params }) // => { rows, total }
 ```
 
 `resource="posts"` 会自动解析 `nx.$api.posts_index`；不依赖 `nx` 时直接传 `api.index`。
+
+## 在线示例
+
+真实组件 + 一个内存 mock（约 400ms 延迟）：列表、查询、新建、编辑、删除、复制都是可点的。
+
+<CrudDemo />
+
+代码在 `__site__/_demos/`，`api` 换成真实请求即可，组件不用改。
 
 ## 目录
 
