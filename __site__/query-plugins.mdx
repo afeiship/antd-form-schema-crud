@@ -1,0 +1,72 @@
+# 查询插件
+
+内置两个常用查询控件，仍然放进 `query.slots`：
+
+```tsx
+import { queryPlugins } from '@jswork/antd-form-schema-crud';
+
+<SchemaCrudList<PostRecord, PostListQuery>
+  resource="posts"
+  schema={postSchema}
+  query={{
+    defaultValues: { keywords: undefined, status: undefined },
+    slots: {
+      headerStart: queryPlugins.status<PostListQuery>({
+        options: [
+          { value: 'open', label: '进行中' },
+          { value: 'done', label: '已完成' },
+        ],
+      }),
+      headerEnd: queryPlugins.keywords<PostListQuery>({
+        placeholder: '搜索标题',
+        autoFocus: true,
+      }),
+    },
+  }}
+/>;
+```
+
+- `keywords` 输入时不请求，回车 / 搜索时 trim 后提交；清空立即移除查询值
+- `status` 选择后立即提交并回第 1 页；清空同样移除查询值
+- 多个 plugin 可以同时使用，每个使用不同的 `queryKey`（默认就是 `keywords` / `status`）
+- 初始值仍然只来自 `query.defaultValues` 和 URL
+- plugin 可以和普通 slot 混用
+
+## 自定义插件
+
+外部项目可以用 `defineQueryPlugin` 定义自己的 plugin：
+
+```tsx
+import { defineQueryPlugin } from '@jswork/antd-form-schema-crud';
+
+interface LevelQuery {
+  level?: string;
+}
+
+interface LevelOption {
+  value: string;
+  label: string;
+}
+
+const levelPlugin = defineQueryPlugin<LevelQuery, { options: LevelOption[] }>({
+  name: 'level',
+  create: ({ options }) => (context) => (
+    <Select
+      allowClear
+      value={context.values.level}
+      options={options}
+      onChange={(level) => context.setValues({ level })}
+    />
+  ),
+});
+
+query={{
+  slots: {
+    headerEnd: levelPlugin({ options: levelOptions }),
+  },
+}};
+```
+
+- `name` 只是调试名，不做全局注册
+- `create(config)` 必须返回一个 slot；需要 React hooks 时，在 slot 内返回自定义组件
+- 外部 plugin 不直接操作 URL 或 API；它只拿到 `values` / `setValues` / `reset` / `loading`

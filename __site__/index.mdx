@@ -1,0 +1,84 @@
+# antd-form-schema-crud
+
+> 两个组件，把一份 `FormSchema` 变成可用的资源 CRUD：`SchemaCrudForm` 管一条记录，`SchemaCrudList` 管一页列表。
+
+字段、校验、显隐全部来自 [`@jswork/antd-form-schema`](https://afeiship.github.io/antd-form-schema/) 的 schema；本库只补 CRUD 那一层：`show / create / update / destroy / index` 五个接口约定、卡片骨架、底部工具栏、查询区、分页、行内动作。
+
+## 安装
+
+```shell
+pnpm add @jswork/antd-form-schema-crud @jswork/antd-form-schema antd
+```
+
+`antd`（v6+）、`@jswork/antd-form-schema`、`@ant-design/icons`、`react` / `react-dom`（v18+）、`react-router-dom`（v6+）、`classnames` 都是 peer dependencies。`@jswork/antd-form-schema` 必须显式安装，避免宿主里出现两份 schema 实例。
+
+样式只有一个文件，引一次即可：
+
+```tsx
+import '@jswork/antd-form-schema-crud/style.css';
+```
+
+## 一条记录
+
+```tsx
+import { SchemaCrudForm } from '@jswork/antd-form-schema-crud';
+
+<SchemaCrudForm
+  resource="posts"
+  schema={postSchema}
+  id={activeId}
+  title="文章"
+  onSuccess={(event) => {
+    if (event.action === 'create') setActiveId(event.result.id);
+  }}
+  onBack={() => setActiveId(undefined)}
+/>;
+```
+
+`id` 为空进入创建，有值进入详情；详情里的「编辑」由组件自己切换。
+
+## 一页列表
+
+```tsx
+import { SchemaCrudList } from '@jswork/antd-form-schema-crud';
+
+<SchemaCrudList
+  resource="posts"
+  schema={postSchema}
+  title="文章"
+  presets={postListPresets}
+  onCreate={() => navigate('/posts/new')}
+  onEdit={(record) => navigate(`/posts/${record.id}/edit`)}
+/>;
+```
+
+固定接口约定：
+
+```ts
+posts_index({ page, size, ...params }) // => { rows, total }
+```
+
+`resource="posts"` 会自动解析 `nx.$api.posts_index`；不依赖 `nx` 时直接传 `api.index`。
+
+## 目录
+
+| 页面 | 内容 |
+| --- | --- |
+| [列表](/list) | 接口约定、`fields` / `columns`、删除与回退、`onPageChange` |
+| [查询区](/query) | `query.slots` 四个插槽、`defaultValues`、URL 同步、`resetPage` |
+| [查询插件](/query-plugins) | `queryPlugins.keywords` / `status`、`defineQueryPlugin` |
+| [字段配置](/fields) | 一个业务一个 config，`list.fields` / `detail.fields` 复用同一份 schema |
+| [详情 / 新建 / 编辑](/form) | `mode`、`form` 单页模式、`Cmd+S` 保存、`viewFields` |
+| [外部动作 hook](/actions-hook) | `useCrudListActions` / `useCrudFormActions`、`actionScope` |
+| [Router 分页](/router) | 默认读写 `?page=&size=`、`keepDefaultParams`、默认跳转 |
+| [Column presets](/presets) | 列标题 / 宽度 / 对齐的声明式覆盖 |
+| [行内动作](/row-actions) | `rowActions.items`、`mode`、`confirm`、`actionColumn` |
+| [默认值](/defaults) | `configureSchemaCrud` / `…Form` / `…List` |
+| [API](/api) | 组件、hook、工具函数与类型 |
+
+## 设计边界
+
+- **不接管数据层**：五个接口签名固定，取数、鉴权、错误提示的个性化在 API 适配层做
+- **不接管路由**：`onCreate` / `onEdit` / `onBack` 交给业务；Router 分页只是默认便利
+- **不复制 schema**：列表列、详情字段、表单字段都从同一份 schema 派生，差异用 `fields` / `viewFields` 收窄
+- **不重复 antd**：布局、校验、`Form.Item` 能力直接透传 `formProps` / schema

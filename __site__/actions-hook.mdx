@@ -1,0 +1,37 @@
+# 外部动作 hook
+
+列表和表单的动作可通过 `actionScope` 暴露给同页面其他 React 组件，不需要 ref，也不走 window 事件：
+
+```tsx
+import { useCrudListActions, useCrudFormActions } from '@jswork/antd-form-schema-crud';
+
+function PageToolbar() {
+  const list = useCrudListActions('posts');
+  const form = useCrudFormActions('posts');
+
+  return (
+    <>
+      <Button disabled={!list.ready} onClick={() => list.reload()}>刷新</Button>
+      <Button disabled={!list.ready} onClick={() => list.create()}>新建</Button>
+      <Button disabled={!list.ready} onClick={() => list.edit(record)}>编辑</Button>
+      <Button disabled={!form.ready} onClick={() => form.submit()}>保存</Button>
+    </>
+  );
+}
+
+<SchemaCrudList resource="posts" />;
+<SchemaCrudForm resource="posts" />;
+```
+
+## 规则
+
+- 默认 scope 回退到 `resource`，也可用 `actionScope` 显式指定
+- 列表和表单按 surface 隔离，同一个 `'posts'` 可同时存在
+- 目标挂载前返回 `ready: false` 和完整 no-op API；卸载后自动失效
+- 同一 surface + scope 只允许一个实例，重复注册会在开发环境报错并保留第一个
+- `remove` 直接删除、不弹 `Popconfirm`，调用方自行确认；返回 Promise
+- `submit` 是触发式接口，结果仍走 `onSuccess` / `onError`
+
+## 常见组合
+
+列表页顶部一个「刷新」、详情页外层一个「保存」，都挂在业务自己的按钮上，组件内部的工具栏可以隐藏或保留——两者操作的是同一个实例，不会出现两份状态。

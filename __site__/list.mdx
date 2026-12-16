@@ -1,0 +1,60 @@
+# SchemaCrudList
+
+## 最小用法
+
+```tsx
+import { SchemaCrudList } from '@jswork/antd-form-schema-crud';
+
+<SchemaCrudList
+  resource="posts"
+  schema={postSchema}
+  title="文章"
+  presets={postListPresets}
+  onCreate={() => navigate('/posts/new')}
+  onEdit={(record) => navigate(`/posts/${record.id}/edit`)}
+/>;
+```
+
+## 接口约定
+
+```ts
+posts_index({ page, size, ...params }) // => { rows, total }
+```
+
+- `resource="posts"` 自动解析 `nx.$api.posts_index`；也可以传 `api.index`
+- `page`、`size` 由组件控制，`params` 里的同名字段会被覆盖
+- 默认响应是 `{ rows, total }`；外层 `data` 解包放在 API 适配层
+- 请求和响应字段名可在项目入口全局配置一次，默认仍是 `page / size / rows / total`
+- 服务端分页；`presets` 只配置列展示，不改变表单字段
+- 列表不依赖 React Router，跳转由 `onCreate` / `onEdit` 交给业务
+
+## 列
+
+- `fields` 只筛选 schema 推导列；显式 `columns` 优先，`fields` 不传时展示全部字段
+- 行内只有编辑和删除，不提供查看按钮，也不响应整行点击
+- 行内删除默认开启，带 `Popconfirm`；删除当前页最后一条会自动回退一页
+
+## 受控分页
+
+需要刷新后保留页码时，把 `page` 受控传入，并用 `onPageChange` 写回路由：
+
+```tsx
+const [searchParams, setSearchParams] = useSearchParams();
+const page = Number(searchParams.get('page') ?? 1);
+
+<SchemaCrudList
+  page={page}
+  onPageChange={(nextPage) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextPage <= 1) next.delete('page');
+    else next.set('page', String(nextPage));
+    setSearchParams(next);
+  }}
+/>;
+```
+
+`onPageChange` 也会覆盖筛选重置和删除回退。多数场景不需要写这段——[Router 分页](/router) 已经内置了读写 URL 的默认行为。
+
+## 骨架与加载
+
+首次加载用 Card 骨架，之后翻页只让表格进入 loading，避免整页闪动。`loading` 由组件自己维护，不需要外面再传。
