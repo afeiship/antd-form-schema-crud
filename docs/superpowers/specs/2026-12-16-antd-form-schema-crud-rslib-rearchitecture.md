@@ -120,3 +120,19 @@
 - `SchemaCrudFormRender`：`Card` 不再传 `loading`，改为在 `extra` 里渲染 `<Spin size="small" />` + 业务 `extra`；`aria-busy` 保留。
 - `SchemaFormBody`：`Alert` 与表单不再互斥，加载失败时错误提示在表单上方，表单保留但禁用；禁用走 `meta.disabled`——`@jswork/antd-form-schema` 只认 schema 上的 `disabled`，antd `Form` 的 `disabled` 属性传不到内置 widget（已实测，`SchemaForm disabled` 无效）。
 - 测试：原「record 加载时整卡骨架」用例改写为「表单常驻 + 标题转圈」与「切换记录期间字段禁用、卡片不塌」两条，126 个用例全绿；浏览器用 MutationObserver 观测确认切记录期间 `.ant-card-loading` 从未出现，`.ant-spin` 与 `input[disabled]` 都出现过。
+
+### 11.1 保存瞬间回退旧值
+
+现象：编辑保存后，输入框会先回到保存前的值，再跳成新值。
+
+原因有两层，叠在一起才看得见：
+
+1. `formKey` 里包含 `reloadVersion`，`reload()` 一调用 key 就变 → 表单立刻 remount，而这一次 remount 拿到的 `initialValues` 还是**旧 record**（加载态改成保留旧记录的副作用）→ 输入框先回旧值；等 `recordVersion` 涨了再 remount 成新值。
+2. `mode` 从 `edit` 切到 `view` 时同样会 remount 一次，用的仍是旧 record。
+
+修法：
+
+- `formKey` 只保留 `mode:id:recordVersion`，重新请求本身不触发 remount，用户刚输入的值留在屏幕上。
+- 写成功后先做乐观合并：`useCrudActions` 新增 `onSaved(values)`，`useFormRequestState` 里转成 `patchRecord(values)`，把提交值并进 record；随后 `reload()` 到达再以服务端结果覆盖。这样无论 `formMode` 停留编辑，还是默认模式切详情，都不会出现旧值帧。
+- 回归测试 `never falls back to the pre-save values while the refetch is pending`：把 `show` 的第二次请求挂起，断言输入框仍是刚提交的值；把 `reloadVersion` 加回 `formKey` 后该用例立即失败，可防回归。
+- 浏览器实测（40ms 轮询 `input#title.value`）：`'' → 旧标题 → 新标题`，保存后没有任何回退帧，`.ant-card-loading` 全程未出现。

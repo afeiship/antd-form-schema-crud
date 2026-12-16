@@ -778,6 +778,31 @@ describe('form mode', () => {
     await waitFor(() => expect(screen.getByLabelText('姓名')).toHaveValue('Grace'));
   });
 
+  it('never falls back to the pre-save values while the refetch is pending', async () => {
+    const api = makeApi();
+    let resolveShow!: (record: TestRecord) => void;
+    api.show
+      .mockImplementationOnce(async () => ({ id: 7, name: 'Ada', status: 'active' }))
+      .mockImplementationOnce(
+        () => new Promise<TestRecord>((done) => {
+          resolveShow = done;
+        })
+      );
+
+    render(<SchemaCrudForm schema={schema} api={api} id={7} mode="form" />);
+    await waitFor(() => expect(screen.getByLabelText('姓名')).toHaveValue('Ada'));
+
+    fireEvent.change(screen.getByLabelText('姓名'), { target: { value: 'Grace' } });
+    fireEvent.click(screen.getByRole('button', { name: /保\s*存/ }));
+
+    // 重新拉取还没回来时，输入框必须保留刚提交的值，不能回到保存前的 Ada
+    await waitFor(() => expect(api.show).toHaveBeenCalledTimes(2));
+    expect(screen.getByLabelText('姓名')).toHaveValue('Grace');
+
+    resolveShow({ id: 7, name: 'Grace', status: 'active' });
+    await waitFor(() => expect(screen.getByLabelText('姓名')).toHaveValue('Grace'));
+  });
+
   it('leaves through onBack on cancel instead of switching to view', async () => {
     const api = makeApi();
     const onBack = vi.fn();

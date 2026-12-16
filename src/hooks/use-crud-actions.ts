@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLatest } from './use-latest';
 import type { MutableRefObject } from 'react';
 import { errorMessage } from '../api';
 import type { CrudAction, CrudApi, CrudId, CrudMode, CrudSuccessEvent, CrudValues } from '../types';
@@ -14,6 +15,8 @@ interface UseCrudActionsOptions<TRecord> {
   onBack?: () => void;
   /** Refetch the current record after an update switches back to view. */
   reload: () => void;
+  /** Optimistic record merge right after a successful update. */
+  onSaved?: (values: CrudValues) => void;
   onSuccess?: (event: CrudSuccessEvent) => void;
   onError?: (error: unknown, action: CrudAction) => void;
 }
@@ -39,6 +42,7 @@ export function useCrudActions<TRecord>({
   setMode,
   onBack,
   reload,
+  onSaved,
   onSuccess,
   onError,
 }: UseCrudActionsOptions<TRecord>): CrudActionsResult {
@@ -49,6 +53,7 @@ export function useCrudActions<TRecord>({
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [pendingReload, setPendingReload] = useState(false);
 
+  const onSavedRef = useLatest(onSaved);
   const submittingRef = useRef(false);
   const deletingRef = useRef(false);
 
@@ -106,6 +111,10 @@ export function useCrudActions<TRecord>({
       }
 
       if (action === 'update') {
+        // Merge the submitted values first: the reload below replaces the record
+        // with the server copy, but until it arrives the form must not fall back
+        // to the pre-save values.
+        onSavedRef.current?.(values);
         if (formMode) {
           await emitSuccess({ action: 'update', result, values });
           reload();

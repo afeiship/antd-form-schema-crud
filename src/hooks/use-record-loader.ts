@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { MutableRefObject } from 'react';
 import type { CrudApi, CrudId, CrudRecord } from '../types';
 import { useLatest } from './use-latest';
@@ -23,6 +23,8 @@ interface UseRecordLoaderOptions<TRecord extends CrudRecord> {
 
 interface RecordLoaderResult<TRecord> {
   record: TRecord | undefined;
+  /** Optimistic merge after a write, so the next render never shows stale values. */
+  patchRecord: (patch: Partial<TRecord>) => void;
   /** Bumps after every successful load so the form can remount from the new record. */
   recordVersion: number;
   loadState: LoadState;
@@ -93,5 +95,13 @@ export function useRecordLoader<TRecord extends CrudRecord>({
     };
   }, [enabled, blocked, id, resource, reloadVersion, apiRef, onErrorRef, onLoadStartRef]);
 
-  return { record, recordVersion, loadState, loadError };
+  const patchRecord = useCallback(
+    (patch: Partial<TRecord>) =>
+      setRecord((current) =>
+        current === undefined ? current : ({ ...current, ...patch } as TRecord)
+      ),
+    []
+  );
+
+  return { record, patchRecord, recordVersion, loadState, loadError };
 }

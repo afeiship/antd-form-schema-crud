@@ -45,6 +45,17 @@ export function useFormRequestState<TRecord extends CrudRecord>({
   const resolvedApiRef = useLatest(resolvedApi);
   const reload = useCallback(() => setReloadVersion((value) => value + 1), []);
 
+  const { record, patchRecord, recordVersion, loadState, loadError } =
+    useRecordLoader<TRecord>({
+      enabled: needsLoad,
+      blocked,
+      id,
+      resource,
+      reloadVersion,
+      apiRef: resolvedApiRef,
+      onError,
+    });
+
   const {
     actionError,
     submitLoading,
@@ -60,17 +71,10 @@ export function useFormRequestState<TRecord extends CrudRecord>({
     setMode,
     onBack,
     reload,
+    // Keep the edited values on screen while the refetch is in flight; without
+    // this the card falls back to the pre-save record for a frame.
+    onSaved: (values) => patchRecord(values as Partial<TRecord>),
     onSuccess,
-    onError,
-  });
-
-  const { record, recordVersion, loadState, loadError } = useRecordLoader<TRecord>({
-    enabled: needsLoad,
-    blocked,
-    id,
-    resource,
-    reloadVersion,
-    apiRef: resolvedApiRef,
     onError,
   });
 

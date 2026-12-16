@@ -10,7 +10,6 @@ interface UseCrudFormOptions {
   schema: FormSchema;
   record?: CrudValues;
   recordVersion?: number;
-  reloadVersion: number;
   onValuesChange?: (changedValues: CrudValues, allValues: CrudValues) => void;
 }
 
@@ -24,7 +23,6 @@ export function useCrudForm({
   schema,
   record,
   recordVersion = 0,
-  reloadVersion,
   onValuesChange,
 }: UseCrudFormOptions) {
   const [readyKey, setReadyKey] = useState('');
@@ -44,8 +42,10 @@ export function useCrudForm({
   );
 
   // A reload loads a new record object; remount the form so initialValues
-  // follow that record instead of keeping the previous form store.
-  const formKey = `${mode}:${String(id ?? '')}:${reloadVersion}:${recordVersion}`;
+  // follow that record instead of keeping the previous form store. The reload
+  // request itself must not change the key: remounting while the old record is
+  // still in state would flash the previous values right after a save.
+  const formKey = `${mode}:${String(id ?? '')}:${recordVersion}`;
   const formReady = readyKey === formKey;
   const { dirty, check: checkDirty } = useDirtyState(mode === 'edit', dirtyBaseline);
 
