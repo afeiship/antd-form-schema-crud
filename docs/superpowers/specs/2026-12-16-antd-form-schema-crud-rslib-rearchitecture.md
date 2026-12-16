@@ -110,3 +110,13 @@
 - `query-slots-demo.tsx`：`headerStart` / `headerEnd` / `body` 三个 slot，放在 `/query`。
 - `rspress.config.ts` 需要补 `__VERSION__` define：demo 直接引 `src`，组件里的版本宏否则在 SSG 阶段报 `__VERSION__ is not defined`。
 - 文档 web 包体积从 866 kB 涨到 1.9 MB（引入了 antd），gzip 575 kB，可接受。
+
+## 11. 加载态改造：不再整卡骨架屏
+
+问题：切换 `id`（列表点「编辑」、`mode="form"` 切记录）时 `Card loading` 会把整张卡片换成骨架条，卡片高度骤降，观感等同于整页刷新。
+
+- `useRecordLoader`：加载下一个记录时**不再清空** `record`，只把 `loadState` 置为 `loading`，因此切换记录过程中旧内容仍在，上下文不丢。
+- `use-form-request-state`：`showForm` 从「`loadState === 'ready'` 才算渲染」改为 `!blocked`，表单常驻；`available` 仍要求 `!loading && !loadError`，保存 / 删除 / 快捷键照旧被挡住。
+- `SchemaCrudFormRender`：`Card` 不再传 `loading`，改为在 `extra` 里渲染 `<Spin size="small" />` + 业务 `extra`；`aria-busy` 保留。
+- `SchemaFormBody`：`Alert` 与表单不再互斥，加载失败时错误提示在表单上方，表单保留但禁用；禁用走 `meta.disabled`——`@jswork/antd-form-schema` 只认 schema 上的 `disabled`，antd `Form` 的 `disabled` 属性传不到内置 widget（已实测，`SchemaForm disabled` 无效）。
+- 测试：原「record 加载时整卡骨架」用例改写为「表单常驻 + 标题转圈」与「切换记录期间字段禁用、卡片不塌」两条，126 个用例全绿；浏览器用 MutationObserver 观测确认切记录期间 `.ant-card-loading` 从未出现，`.ant-spin` 与 `input[disabled]` 都出现过。

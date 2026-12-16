@@ -75,7 +75,9 @@ export function useFormRequestState<TRecord extends CrudRecord>({
   });
 
   const loading = loadState === 'loading';
-  const showForm = mode === 'create' ? !blocked : loadState === 'ready';
+  // The form stays mounted while a record loads (values disabled, fields kept),
+  // so switching records never collapses the card into a skeleton.
+  const showForm = !blocked;
   const available = showForm && !loading && !loadError;
 
   return {

@@ -57,5 +57,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 约定
 
 - 包管理器：**pnpm**，锁文件入库，CI 使用 `--frozen-lockfile`
+- 表单禁用统一走 `meta.disabled`：`@jswork/antd-form-schema` 的字段级 disabled 只认 schema，antd `Form` 的 `disabled` 属性不会传到内置 widget
+- 加载下一个记录时不清空 `record`（`useRecordLoader` 只更新 `loadState`），表单常驻 + 禁用，卡片不再用 `loading` 骨架
 - `docs/requirements/**`、`docs/superpowers/**` 是内部需求与设计记录，不进文档站
 - 发版由用户自己执行；代码改动本地 commit（英文 message），不 push

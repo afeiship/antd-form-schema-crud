@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Alert, Button } from 'antd';
 import type { FormInstance } from 'antd';
 import { SchemaForm } from '@jswork/antd-form-schema';
@@ -13,6 +14,7 @@ interface SchemaFormBodyProps {
   loadError: unknown;
   reload: () => void;
   showForm: boolean;
+  available: boolean;
   actionError: { action: string; message: string } | null;
   schema: FormSchema;
   restFormProps: CrudFormProps;
@@ -33,6 +35,7 @@ export function SchemaFormBody({
   loadError,
   reload,
   showForm,
+  available,
   actionError,
   schema,
   restFormProps,
@@ -45,12 +48,21 @@ export function SchemaFormBody({
   onValuesChange,
   clearActionError,
 }: SchemaFormBodyProps) {
+  // @jswork/antd-form-schema disables every field through `meta.disabled`; the
+  // Form-level `disabled` prop does not reach the built-in widgets.
+  const formDisabled = !available || Boolean(restFormProps.disabled);
+  const disabledMeta = useMemo<FormSchema>(
+    () => (formDisabled && !schema.disabled ? { ...schema, disabled: true } : schema),
+    [schema, formDisabled]
+  );
+
   return (
     <div className={`${CLASS_NAME}__body`}>
       {blocked ? (
         <Alert type="error" showIcon {...alertTitleProps(requirementMessage)} />
       ) : loadError ? (
         <Alert
+          className={showForm ? `${CLASS_NAME}__alert` : undefined}
           type="error"
           showIcon
           {...alertTitleProps('加载失败')}
@@ -61,14 +73,16 @@ export function SchemaFormBody({
             </Button>
           }
         />
-      ) : showForm ? (
+      ) : null}
+
+      {showForm ? (
         <SchemaForm
           {...restFormProps}
           layout={layout}
           labelCol={labelCol}
           wrapperCol={wrapperCol}
           key={formKey}
-          meta={schema}
+          meta={disabledMeta}
           onFinish={onFinish}
           onFormReady={onFormReady}
           onValuesChange={onValuesChange}

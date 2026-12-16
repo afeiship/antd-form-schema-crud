@@ -1,4 +1,4 @@
-import { Card } from 'antd';
+import { Card, Space, Spin } from 'antd';
 import cx from 'classnames';
 import { CLASS_NAME } from '../../constants';
 import { getSchemaCrudCardSize } from '../../defaults';
@@ -74,14 +74,23 @@ function SchemaCrudFormRender<TRecord extends CrudRecord = CrudRecord>(
     />
   ) : undefined;
 
+  // Loading is shown as a small spinner in the card header instead of a whole
+  // card skeleton, so the page never collapses while a record is fetched.
+  const extraNode =
+    extra || state.loading ? (
+      <Space size={8} align="center">
+        {state.loading ? <Spin size="small" /> : null}
+        {extra ? <SchemaCardExtra extra={extra} /> : null}
+      </Space>
+    ) : undefined;
+
   return (
     <Card
       data-component={CLASS_NAME}
       size={cardSize}
       className={cx(CLASS_NAME, className)}
       title={titleNode}
-      extra={extra ? <SchemaCardExtra extra={extra} /> : undefined}
-      loading={state.loading}
+      extra={extraNode}
       aria-busy={state.loading || undefined}
     >
       <SchemaFormBody
@@ -90,6 +99,7 @@ function SchemaCrudFormRender<TRecord extends CrudRecord = CrudRecord>(
         loadError={state.loadError}
         reload={state.reload}
         showForm={state.showForm}
+        available={state.available}
         actionError={state.actionError}
         schema={state.resolvedSchema}
         restFormProps={state.restFormProps}

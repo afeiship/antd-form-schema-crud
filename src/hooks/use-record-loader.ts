@@ -68,7 +68,8 @@ export function useRecordLoader<TRecord extends CrudRecord>({
 
     setLoadState('loading');
     setLoadError(null);
-    setRecord(undefined);
+    // Keep the previous record so the card keeps its content while the next
+    // record loads; the form is disabled until loadState is ready again.
     onLoadStartRef.current?.();
 
     let active = true;

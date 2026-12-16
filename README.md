@@ -72,6 +72,7 @@ posts_index({ page, size, ...params }) // => { rows, total }
 - **行内动作声明式组合**：`rowActions={{ mode, items }}`，支持 `href` / `onClick` / `render` / `confirm` / `builtin`
 - **三层全局默认**：`configureSchemaCrud`（卡片密度）、`configureSchemaCrudForm`、`configureSchemaCrudList`（请求与响应 key）
 - **快捷键**：新建 / 编辑支持 `Cmd+S` / `Ctrl+S` 保存，并拦截浏览器保存网页
+- **切换记录不塌页**：加载下一个 `id` 时表单结构留在原地、字段置灰，只在标题右侧转一个小 `Spin`，不再整卡骨架屏
 
 ## development
 
