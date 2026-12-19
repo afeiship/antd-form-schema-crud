@@ -12,13 +12,13 @@
 | antd | peer `>=5`，dev 5.x | peer `>=6`，dev `antd@6` |
 | React | 18 | 19（对齐 Rspress 2.x 内置 React） |
 | 测试 | vitest + jsdom，`packages/lib/__tests__`（7 spec / 128 用例） | 同左，位置搬到根 `__tests__` |
-| 文档 | `scripts/markdown.js` 把 `example/src/app.tsx` 注入 `README.md` | Rspress 2 站点 `__site__`（11 页）+ GitHub Pages |
+| 文档 | `scripts/markdown.js` 把 `example/src/app.tsx` 注入 `README.md` | Rspress 2 站点 `__sites__`（11 页）+ GitHub Pages |
 | Demo | `packages/example`（Vite + Tailwind + daisyui） | 删除，示例代码进文档页（与 antd-form-schema 一致） |
 
 ## 2. 与 antd-form-schema 的对齐点
 
 - 单包、`type: module`、产物 `dist/index.mjs` / `dist/index.cjs` / `dist/index.d.ts` / `dist/style.css`。
-- 根目录 `rspress.config.ts`（`root: __site__`，alias 指向 `src`）、`scripts/stamp.mjs`（写 SW 指纹）、`.github/workflows/deploy-docs.yml`（Pages artifact 三段式）。
+- 根目录 `rspress.config.ts`（`root: __sites__`，alias 指向 `src`）、`scripts/stamp.mjs`（写 SW 指纹）、`.github/workflows/deploy-docs.yml`（Pages artifact 三段式）。
 - `.release-it.json`（pnpm + t2k + build + cnpm sync + GitHub release）、`.ncurc.json`、`LICENSE.txt`、`CLAUDE.md`、`llms.txt`。
 
 ## 3. 关键决策与依据
@@ -42,11 +42,11 @@
 | `packages/lib/package.json` | 根 `package.json` |
 | `packages/lib/README.md` | `README.md`（重写为定位 + 安装 + Quick start + 文档链接） |
 | `packages/lib/llms.txt` | `llms.txt`（随文档重写） |
-| `packages/example/**` | 删除，代码片段进 `__site__` |
+| `packages/example/**` | 删除，代码片段进 `__sites__` |
 | `scripts/markdown.js`、`scripts/TEMPLATE.md` | 删除（被 Rspress 站点取代） |
 | `pnpm-workspace.yaml` | 删除 |
 
-## 5. 文档页面清单（`__site__`）
+## 5. 文档页面清单（`__sites__`）
 
 | 页面 | 内容来源（现 README 章节） |
 | --- | --- |
@@ -69,7 +69,7 @@
 2. `git mv` 搬迁 src / tests / 配置；`git rm -r packages pnpm-workspace.yaml scripts/markdown.js scripts/TEMPLATE.md`。
 3. 写根 `package.json`（版本保持 `1.1.1`）、`rslib.config.ts`、`tsconfig.json`、`tsconfig.build.json`、`vitest.config.mts`、`vitest.setup.ts`；补 `.release-it.json`、`.ncurc.json`、`.npmrc`、`.gitignore`（去 `pnpm-lock.yaml`，加 `dist`/`doc_build`）、`LICENSE.txt`。
 4. 升 antd 6 / React 19，改 `__VERSION__` 注入方式，跑 `typecheck` + `test`，逐个修破坏点。
-5. 写 `__site__`（12 页 + `_meta.json` + PWA 资源 + `tsconfig.json`）、`scripts/stamp.mjs`、`rspress.config.ts`、`.github/workflows/deploy-docs.yml`。
+5. 写 `__sites__`（12 页 + `_meta.json` + PWA 资源 + `tsconfig.json`）、`scripts/stamp.mjs`、`rspress.config.ts`、`.github/workflows/deploy-docs.yml`。
 6. 重写 `README.md`、`llms.txt`、`CLAUDE.md`。
 7. 干净重装验证：`pnpm install` → `typecheck` → `test` → `build` → `docs:build`。
 8. 提交（英文 commit message），合 `main`。
@@ -101,7 +101,7 @@
 - **测试类型收紧**：`tsc --noEmit` 覆盖 `__tests__` 后暴露 56 个既有类型问题（`CrudId` 逆变、`query` 泛型索引、若干未使用变量），逐个用精确类型或 `as any` 修正，未改变任何被测行为。
 - **文档站 12 页**：`index / list / query / query-plugins / fields / form / actions-hook / router / presets / row-actions / defaults / api`，`doc_build` 866 kB，SW 指纹 `09879717`。
 
-## 10. 在线示例（`__site__/_demos/`）
+## 10. 在线示例（`__sites__/_demos/`）
 
 - `stage.tsx`：示例容器。Rspress 走 SSG，antd 组件在 Node 里没有 `matchMedia` / `ResizeObserver`，所以等 `useEffect` 挂载后才渲染真组件，服务端只输出等高占位；同时提供 `ConfigProvider(zhCN)` + `App` 与 `src/styles/index.css`。
 - `mock.tsx`：内存 `CrudApi`（约 400ms 延迟）+ 一份 `FormSchema` + `ListPresets`；`resetMockDb()` 供“重置演示数据”按钮使用。详情态的 `is_sticky` 用 `viewWidget` 渲染成 Tag，演示 schema 的 view 侧扩展点。
